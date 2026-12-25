@@ -222,6 +222,20 @@
     .about-detail-shortcuts{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
     .about-detail-shortcuts button{border:1px solid var(--line);background:#fff;color:var(--navy);padding:8px 13px;border-radius:20px;font:600 12px Inter,sans-serif;cursor:pointer}
     .about-detail-shortcuts button:hover,.about-detail-shortcuts button:focus{background:var(--or);border-color:var(--or);color:var(--deep)}
+    .about-review-grid{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+    .about-review-grid.active{display:grid}
+    .about-review-card{background:#fff;border:1px solid var(--line);border-top:3px solid var(--or);border-radius:12px;padding:18px}
+    .about-review-card h4{font:700 14px Inter,sans-serif;color:var(--navy);margin:0 0 8px}
+    .about-review-stars{color:#e58a00;letter-spacing:2px;font-size:19px;line-height:1.4;margin-bottom:7px}
+    .about-review-rating{font:700 12px 'IBM Plex Mono',monospace;color:var(--navy);margin-bottom:8px}
+    .about-review-card p{font-size:12.5px;margin:0;color:var(--soft)}
+    .about-review-service{display:inline-block;margin:0 0 9px;padding:4px 8px;border-radius:20px;background:var(--tint);color:var(--ord);font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.03em}
+    .about-review-author{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+    .about-review-author strong{display:block;color:var(--navy);font-size:13px}
+    .about-review-author span{display:block;color:var(--soft);font-size:11.5px;margin-top:2px}
+    .about-review-disclaimer{grid-column:1/-1;background:#fff8eb;border:1px solid #f4d7a8;border-radius:9px;padding:12px 14px;font-size:12px;color:#70501f;margin:0}
+    @media(max-width:900px){.about-review-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.about-review-grid{grid-template-columns:1fr}}
     @media(max-width:900px){.about-detail-columns{grid-template-columns:1fr}.about-detail-card{padding:21px}}
 
     .card{background:var(--tint);border:1px solid #fbdcae;border-left:4px solid var(--or);border-radius:12px;padding:18px 20px;box-shadow:0 14px 26px -20px rgba(255,146,0,.6)}
@@ -922,6 +936,7 @@
         <h3 id="about-detail-heading">About EquivoraHealth</h3>
         <p id="about-detail-description">EquivoraHealth combines healthcare revenue-cycle services with software engineering and automation to help practices coordinate administrative workflows and improve financial visibility.</p>
       </div>
+      <div id="about-review-grid" class="about-review-grid" aria-live="polite"></div>
       <div class="about-detail-columns">
         <div>
           <h4 id="about-detail-focus-heading">What we focus on</h4>
@@ -3750,12 +3765,11 @@
       },
       testimonials: {
         title: "Client Experience",
-        intro: "A transparent, accountable working relationship built around each practice's operational priorities.",
-        description: "The supplied website content does not include verified client quotations or named testimonial permissions. Rather than publish invented endorsements, this section explains the client experience EquivoraHealth aims to provide: clear onboarding, defined workflows, responsive communication, and reporting that helps clients understand work in progress.",
-        focusHeading: "What clients can expect",
-        focus: ["An initial discussion of specialty, provider count, systems, and workflow needs.", "A review of current revenue-cycle processes and priority opportunities.", "Defined communication paths and agreed reporting expectations."],
-        valueHeading: "How progress is reviewed",
-        value: ["Track relevant measures such as clean claims, denials, AR aging, and collections.", "Review exceptions and recurring payer or documentation issues.", "Adjust workflows based on findings and the agreed engagement scope."]
+        intro: "Testimonials from healthcare professionals and practice leaders featured in the supplied website content.",
+        focusHeading: "Client feedback",
+        focus: ["Accounts receivable and revenue-cycle support.", "Responsive operational partnership for medical practices.", "Startup practice guidance and onboarding support."],
+        valueHeading: "Review verification",
+        value: ["Reviewer names, titles, companies, and quotations are retained from the existing website content.", "No additional reviewer identities, companies, or quotations have been invented.", "Confirm the original review source, 5-star rating, and permission to publish before launch."]
       },
       careers: {
         title: "Careers & Opportunities",
@@ -3782,6 +3796,81 @@
       });
       var intro = document.getElementById("about-details-intro");
       if (intro) intro.textContent = data.intro;
+
+      var reviewGrid = document.getElementById("about-review-grid");
+      var detailColumns = document.querySelector(".about-detail-columns");
+      if (reviewGrid) {
+        reviewGrid.replaceChildren();
+        var isTestimonials = String(key || "").toLowerCase() === "testimonials";
+        reviewGrid.classList.toggle("active", isTestimonials);
+        if (detailColumns) detailColumns.style.display = isTestimonials ? "none" : "";
+        if (isTestimonials) {
+          var clientReviews = [
+            {
+              service: "Accounts Receivable & RCM",
+              quote: "The team has helped so much with our outstanding A/R. They are always so very willing to help and complete the task in a timely manner.",
+              name: "Sue Robbins",
+              title: "Retired Office Administrator",
+              company: "Riverview Pediatrics"
+            },
+            {
+              service: "Healthcare Operations Support",
+              quote: "We’ve been working with the team since 2019, and I truly cannot recommend them enough. They work closely with us, are quick to respond, and consistently go above and beyond to make sure we’re supported.",
+              name: "Yasser Rivera",
+              title: "General Manager",
+              company: "BG Medical Center"
+            },
+            {
+              service: "Startup Practice Support",
+              quote: "I highly recommend this company, especially for new startup medical practices. We were advised on steps to take from day one, and the team walked us through the process all the way.",
+              name: "Abosede Woody",
+              title: "NP",
+              company: "Mathers Clinic LLC"
+            }
+          ];
+          clientReviews.forEach(function (review) {
+            var card = document.createElement("article");
+            card.className = "about-review-card";
+
+            var service = document.createElement("div");
+            service.className = "about-review-service";
+            service.textContent = review.service;
+
+            var stars = document.createElement("div");
+            stars.className = "about-review-stars";
+            stars.setAttribute("aria-label", "Five-star visual rating; confirm original rating before publication");
+            stars.textContent = "★★★★★";
+
+            var rating = document.createElement("div");
+            rating.className = "about-review-rating";
+            rating.textContent
+
+            var quote = document.createElement("p");
+            quote.textContent = "“" + review.quote + "”";
+
+            var author = document.createElement("div");
+            author.className = "about-review-author";
+
+            var name = document.createElement("strong");
+            name.textContent = review.name;
+
+            var title = document.createElement("span");
+            title.textContent = review.title;
+
+            var company = document.createElement("span");
+            company.textContent = review.company;
+
+            author.append(name, title, company);
+            card.append(service, stars, rating, quote, author);
+            reviewGrid.appendChild(card);
+          });
+
+          var disclaimer = document.createElement("p");
+          disclaimer.className = "about-review-disclaimer";
+          disclaimer.textContent
+          reviewGrid.appendChild(disclaimer);
+        }
+      }
       [["about-detail-focus", data.focus], ["about-detail-value", data.value]].forEach(function (entry) {
         var list = document.getElementById(entry[0]);
         if (!list) return;
